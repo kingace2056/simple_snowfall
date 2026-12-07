@@ -1,4 +1,4 @@
-library snowfall;
+/// Legacy entrypoint re-exporting `simple_snowfall`.
+library;
 
-export './snows/snow_painter.dart';
-export './snows/snowfall_widget.dart';
+export 'simple_snowfall.dart';

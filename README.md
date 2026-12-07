@@ -1,24 +1,26 @@
-# Simple Snowfall ❄️
+# Simple Snowfall ❄️ — High-Performance Flutter Snowfall & Particle Engine
 
 [![Publish to pub.dev](https://github.com/kingace2056/simple_snowfall/actions/workflows/publish.yml/badge.svg)](https://github.com/kingace2056/simple_snowfall/actions/workflows/publish.yml)
+[![pub package](https://img.shields.io/pub/v/simple_snowfall.svg)](https://pub.dev/packages/simple_snowfall)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A high-performance, zero-dependency Flutter particle and snowfall engine featuring **3D parallax depth**, **natural wind gusts**, **interactive pointer repel/vortex**, **smooth snowdrift accumulation**, and **ready-to-use seasonal presets**.
+A **zero-dependency, 120fps Flutter snowfall animation and particle system** powered by GPU-batched `Canvas.drawRawAtlas` rendering. Add realistic falling snow, winter frost crystals, glowing bokeh, cherry blossoms, or celebratory confetti to any Flutter app—with **3D parallax depth**, **wind gusts**, **touch/mouse swirl**, and **smooth snowdrift accumulation**.
 
-Built & maintained by **[SajiloTool](https://sajilotool.com)** — explore more free developer tools and utilities at **[sajilotool.com](https://sajilotool.com)**.
+> Built by **[Sarthak Parajuli](https://sarthakparajuli.com.np)** • More free developer utilities at **[sajilotool.com](https://sajilotool.com)**
 
 ---
 
-## ✨ What's New in v2.0.0
+## 🎯 Why Simple Snowfall v2.0?
 
-- **Zero-Rebuild 120fps Engine**: Physics run on a `Ticker` + `SnowfallController` (`CustomPainter(repaint: controller)`), so your widget tree never rebuilds per frame.
-- **Delta-Time (`dt`) Physics**: Consistent speed across 60Hz, 90Hz, and 120Hz displays.
-- **3D Parallax Depth**: Near, mid, and far particles automatically scale in size, speed, and opacity.
-- **6 Particle Shapes**: `circle`, `crystal` (6-point snowflake), `bokeh`, `streak`, `confetti`, and `petal`.
-- **6 Curated Presets**: `gentle`, `blizzard`, `twilightBokeh`, `crystalFrost`, `cherryBlossom`, and `confetti`.
-- **Interactive Pointer Wind**: `InteractionMode.repel` and `InteractionMode.vortex` let users swirl or part snowflakes with touch/mouse.
-- **Snowdrift Accumulation**: Optional bottom-edge snow buildup that grows organically and melts smoothly over time.
-- **Runtime `SnowfallController`**: Call `play()`, `pause()`, `toggle()`, `burst(origin)`, `triggerGust(strength)`, or `clearAccumulation()` anytime.
-- **`SnowfallOverlay` Widget**: Wrap any screen or widget without manually building a `Stack`.
+Most Flutter snowfall widgets rebuild the widget tree every frame and call `canvas.drawCircle()` in a loop, causing frame drops past a few hundred flakes. **Simple Snowfall** is engineered for speed and visual polish:
+
+- **⚡ Single-Draw-Call GPU Batching**: Pre-renders all particle shapes into a GPU-resident `ui.Image` sprite sheet (`ParticleAtlas`) and submits thousands of particles in one `Canvas.drawRawAtlas` call using zero-copy `Float32List` / `Int32List` buffers.
+- **🔄 Zero Widget Rebuilds**: Physics advance on a `Ticker` inside `SnowfallController` (`CustomPainter(repaint: controller)`), keeping your app's widget tree completely untouched at 60Hz–120Hz.
+- **⏱️ Delta-Time (`dt`) Physics**: Frame-rate independent motion—identical speed on 60Hz, 90Hz, and 120Hz ProMotion displays.
+- **🌌 3D Parallax & Twinkle**: Near, mid, and far layers automatically scale size, fall speed, wind sensitivity, and alpha shimmer.
+- **👆 Interactive Pointer Wind**: `InteractionMode.repel` and `InteractionMode.vortex` let users part or swirl particles with finger/mouse movement without blocking taps on UI controls underneath.
+- **🏔️ Organic Snowdrift Accumulation**: Optional bottom-edge snow buildup rendered as a smooth quadratic Bézier curve that grows as flakes land and melts gradually over time.
+- **🪶 Zero Runtime Dependencies**: Pure Flutter (`package:flutter/widgets.dart`)—works with Material, Cupertino, and custom `WidgetsApp` setups on iOS, Android, Web, macOS, Windows, and Linux.
 
 ---
 
@@ -31,44 +33,51 @@ dependencies:
   simple_snowfall: ^2.0.0
 ```
 
-Import it:
+Import the package:
 
 ```dart
 import 'package:simple_snowfall/simple_snowfall.dart';
 ```
 
-*(v1.x imports via `package:simple_snowfall/snowfall.dart` remain supported.)*
+*(Existing v1.x imports via `package:simple_snowfall/snowfall.dart` continue to work.)*
 
 ---
 
 ## 🚀 Quick Start
 
-### 1. Drop-in Overlay with a Preset
+### 1. One-Line Seasonal Overlay
+
+Wrap any screen or widget with `SnowfallOverlay` using a built-in preset:
 
 ```dart
 SnowfallOverlay(
   config: SnowfallPreset.crystalFrost,
-  child: YourScreen(),
+  child: const MyHomePage(),
 )
 ```
 
-### 2. Custom Configuration & Controller
+### 2. Full Custom Configuration & Runtime Controller
+
+Use `SnowfallController` to pause/resume, trigger wind gusts, or spawn particle bursts on tap:
 
 ```dart
 final controller = SnowfallController(
   config: SnowfallConfig(
-    numberOfSnowflakes: 160,
+    numberOfSnowflakes: 400,
     gravity: 75,
     shape: ParticleShape.bokeh,
+    enableParallax: true,
     enableTwinkle: true,
     wind: const WindConfig(
       baseX: 18,
-      gustStrength: 40,
+      gustStrength: 45,
+      gustFrequency: 0.18,
       turbulence: 24,
     ),
     interaction: const InteractionConfig(
       mode: InteractionMode.vortex,
       radius: 120,
+      strength: 420,
     ),
     accumulation: const AccumulationConfig(
       enabled: true,
@@ -77,54 +86,84 @@ final controller = SnowfallController(
   ),
 );
 
-// Trigger interactive effects at runtime:
+// Control playback and trigger effects anytime:
 controller.burst(const Offset(180, 240), count: 30);
-controller.triggerGust(150);
+controller.triggerGust(160);
+controller.toggle(); // pause / play
+controller.clearAccumulation();
+```
+
+### 3. Legacy v1.x Compatibility
+
+Upgrading from `1.0.0`? Existing `SnowfallWidget` parameters still work out of the box:
+
+```dart
+SnowfallWidget(
+  numberOfSnowflakes: 120,
+  gravity: 65,
+  windIntensity: 15,
+  size: MediaQuery.sizeOf(context),
+)
 ```
 
 ---
 
-## 🎨 Built-in Presets
+## 🎨 Built-in Presets & Shapes
 
-| Preset | Shape | Highlights |
+### Presets (`SnowfallPreset`)
+
+| Preset | Particle Shape | Best For |
 | :--- | :--- | :--- |
-| `SnowfallPreset.gentle` | `circle` | Soft winter snowfall with pointer repulsion |
-| `SnowfallPreset.blizzard` | `streak` | Fast storm, strong gusts, and snowdrift accumulation |
-| `SnowfallPreset.twilightBokeh` | `bokeh` | Large glowing spheres with twinkling opacity |
-| `SnowfallPreset.crystalFrost` | `crystal` | Rotating 6-point snowflakes with crisp shimmer |
-| `SnowfallPreset.cherryBlossom` | `petal` | Pink spring petals with vortex pointer swirl |
-| `SnowfallPreset.confetti` | `confetti` | Multi-color celebratory confetti |
+| `SnowfallPreset.gentle` | `ParticleShape.circle` | Cozy winter backgrounds & holiday UIs |
+| `SnowfallPreset.blizzard` | `ParticleShape.streak` | High-wind snowstorms with snowdrift buildup |
+| `SnowfallPreset.twilightBokeh` | `ParticleShape.bokeh` | Soft glowing lights & dreamy dark themes |
+| `SnowfallPreset.crystalFrost` | `ParticleShape.crystal` | Crisp rotating 6-point winter snowflakes |
+| `SnowfallPreset.cherryBlossom` | `ParticleShape.petal` | Spring sakura petals with vortex swirl |
+| `SnowfallPreset.confetti` | `ParticleShape.confetti` | Celebrations, achievements & launch screens |
 
 ---
 
-## 🧱 Architecture
+## ⚙️ Configuration Reference
 
-The package is modularly organized under `lib/src/` for clarity and reusability:
-
-- `controller/` — `SnowfallController` (`ChangeNotifier` driving `CustomPainter`)
-- `physics/` — `SnowfallSimulation` (zero-allocation particle pool & `dt` physics)
-- `rendering/` — `SnowPainter` & `ParticleRenderer` (reusable `Paint` objects)
-- `models/` — `SnowfallConfig`, `SnowfallPreset`, `WindConfig`, `InteractionConfig`, `AccumulationConfig`, `Snowflake`
-- `enums/` — `ParticleShape`, `InteractionMode`, `SnowfallStartPosition`
-- `widgets/` — `SnowfallWidget` & `SnowfallOverlay`
+- **`SnowfallConfig`**: `numberOfSnowflakes`, `gravity`, `minRadius`, `maxRadius`, `colors`, `shape`, `startPosition`, `wind`, `interaction`, `accumulation`, `enableParallax`, `enableTwinkle`.
+- **`WindConfig`**: `baseX`, `baseY`, `gustStrength`, `gustFrequency`, `turbulence`.
+- **`InteractionConfig`**: `mode` (`none`, `repel`, `vortex`), `radius`, `strength`.
+- **`AccumulationConfig`**: `enabled`, `maxHeight`, `growthRate`, `meltRate`, `color`.
+- **`SnowfallController`**: `play()`, `pause()`, `toggle()`, `burst(origin, {count})`, `triggerGust(strengthX)`, `updateConfig(config)`, `clearAccumulation()`.
 
 ---
 
-## 🧪 Demo
+## 🧱 Modular Package Architecture
 
-![Demo GIF](images/demo.gif)
-
-Run the interactive playground in `example/` to test presets, sliders, gusts, bursts, and snow accumulation live.
+```text
+lib/
+├── simple_snowfall.dart          # Main package export
+├── snowfall.dart                 # Legacy v1.x export alias
+└── src/
+    ├── controller/               # SnowfallController (ChangeNotifier)
+    ├── enums/                    # ParticleShape, InteractionMode, SnowfallStartPosition
+    ├── models/                   # Immutable configs, presets & pooled Snowflake state
+    ├── physics/                  # Delta-time SnowfallSimulation engine
+    ├── rendering/                # ParticleAtlas (ui.Image) & drawRawAtlas SnowPainter
+    └── widgets/                  # SnowfallWidget & SnowfallOverlay
+```
 
 ---
 
-## 🔗 Links & Contact
+## 🧪 Demo & Interactive Playground
 
-- **Author Website**: [sarthakparajuli.com.np](https://sarthakparajuli.com.np)
-- **SajiloTool**: [sajilotool.com](https://sajilotool.com)
-- **Repository**: [github.com/kingace2056/simple_snowfall](https://github.com/kingace2056/simple_snowfall)
+![Simple Snowfall Demo](images/demo.gif)
+
+Run the `example/` app to test all 6 presets, adjust up to **5,000 particles** live, trigger wind gusts, toggle snowdrift accumulation, and try pointer repel/vortex modes.
+
+---
+
+## 🔗 Links & Author
+
+- **Author Portfolio**: [sarthakparajuli.com.np](https://sarthakparajuli.com.np)
+- **Developer Tools**: [sajilotool.com](https://sajilotool.com)
+- **GitHub Repository**: [kingace2056/simple_snowfall](https://github.com/kingace2056/simple_snowfall)
 - **LinkedIn**: [Sarthak Parajuli](https://www.linkedin.com/in/sarthakparajuli/)
-- **GitHub**: [kingace2056](https://github.com/kingace2056)
 
 ---
 

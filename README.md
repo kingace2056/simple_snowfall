@@ -1,5 +1,7 @@
 # Simple Snowfall ❄️
 
+[![Publish to pub.dev](https://github.com/kingace2056/simple_snowfall/actions/workflows/publish.yml/badge.svg)](https://github.com/kingace2056/simple_snowfall/actions/workflows/publish.yml)
+
 A high-performance, zero-dependency Flutter particle and snowfall engine featuring **3D parallax depth**, **natural wind gusts**, **interactive pointer repel/vortex**, **smooth snowdrift accumulation**, and **ready-to-use seasonal presets**.
 
 Built & maintained by **[SajiloTool](https://sajilotool.com)** — explore more free developer tools and utilities at **[sajilotool.com](https://sajilotool.com)**.
